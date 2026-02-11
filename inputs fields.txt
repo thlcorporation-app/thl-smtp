@@ -1,0 +1,17 @@
+#Inputs Fields
+##copia y pega esta informacion a excel para ver la tabla correctamente.
+
+##Consejo de oro: Asegúrate siempre de que las casillas "Is a list" estén desmarcadas tanto en los inputs de los adjuntos como en los outputs.
+
+Nombre Interno (Name)	Tipo de dato (Type)	¿Es lista? (Is a list)	Opcional (Optional)	Notas / Uso
+host	text	☐ No	☐ No	Ej. smtp.gmail.com
+port	number	☐ No	☐ No	Ej. 465 (SSL) o 587 (TLS)
+user	text	☐ No	☐ No	Tu correo de origen
+pass	text	☐ No	☐ No	Contraseña de aplicación
+secure	yes / no	☐ No	☐ No	true (yes) para puerto 465
+from	text	☐ No	☐ No	Ej. Nombre <correo@dominio.com>
+to	text	☐ No	☐ No	Correo del destinatario
+subject	text	☐ No	☐ No	Asunto del correo
+html	text	☐ No	☐ No	El cuerpo del mensaje (acepta BBCode de Bubble)
+attachment_file	text	☐ No	☑ Sí	URL del archivo a adjuntar (ej. PDF). ¡Debe ser texto simple, no lista!
+embedded_logo_url	text	☐ No	☑ Sí	URL de la imagen del logo para incrustar al final.

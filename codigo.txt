@@ -1,0 +1,118 @@
+async function(properties, context) {
+    const nodemailer = require('nodemailer'); 
+
+    // --- 1. FUNCIÓN: CONVERTIR BBCODE A HTML ---
+    function convertToHtml(text) {
+        if (!text) return "";
+        let html = text;
+        
+        // Estructura y Tamaños
+        html = html.replace(/\[center\]/g, '<div style="text-align: center;">').replace(/\[\/center\]/g, '</div>');
+        html = html.replace(/\[size=([0-9]+)\]/g, (match, size) => {
+            let px = 14; 
+            if(size == 1) px = 10; if(size == 2) px = 12; if(size == 3) px = 14;
+            if(size == 4) px = 18; if(size == 5) px = 24; if(size == 6) px = 32;
+            return `<span style="font-size: ${px}px;">`;
+        });
+        html = html.replace(/\[\/size\]/g, '</span>');
+
+        // Formato Básico
+        html = html.replace(/\[b\]/g, '<b>').replace(/\[\/b\]/g, '</b>'); 
+        html = html.replace(/\[h1\]/g, '<h1>').replace(/\[\/h1\]/g, '</h1>');
+        html = html.replace(/\[h2\]/g, '<h2>').replace(/\[\/h2\]/g, '</h2>');
+        html = html.replace(/\[i\]/g, '<i>').replace(/\[\/i\]/g, '</i>');
+        html = html.replace(/\[u\]/g, '<u>').replace(/\[\/u\]/g, '</u>');
+        
+        // Colores y Resaltado
+        html = html.replace(/\[color=([^\]]+)\]/g, (match, color) => `<span style="color: ${color};">`);
+        html = html.replace(/\[\/color\]/g, '</span>');
+        html = html.replace(/\[highlight=([^\]]+)\]/g, (match, color) => `<span style="background-color: ${color};">`);
+        html = html.replace(/\[\/highlight\]/g, '</span>');
+
+        // Saltos de línea
+        html = html.replace(/\n/g, '<br>');
+        
+        // Logo al final (si existe)
+        if (properties.embedded_logo_url) {
+            html += '<br><div style="text-align: center; margin-top: 20px;"><img src="cid:companylogo" alt="Logo" style="max-width: 150px;"></div>';
+        }
+        return html;
+    }
+
+    // --- 2. FUNCIÓN: GENERAR TEXTO PLANO (ANTI-SPAM) ---
+    // Crea una versión sin HTML para que los filtros confíen en el correo
+    function stripHtml(html) {
+        if (!html) return "";
+        let text = html.replace(/<br\s*\/?>/gi, "\n").replace(/<\/p>/gi, "\n\n");
+        return text.replace(/<[^>]+>/g, ''); // Elimina etiquetas
+    }
+
+    // --- 3. PREPARACIÓN DE ADJUNTOS ---
+    const attachmentsArray = [];
+    
+    // A. Archivo Adjunto Único (Opcional)
+    if (properties.attachment_file) {
+        let fileUrl = properties.attachment_file.trim();
+        if (fileUrl.length > 0) {
+            // Corrección de protocolo
+            if (fileUrl.startsWith("//")) fileUrl = "https:" + fileUrl;
+
+            if (fileUrl.startsWith("http")) {
+                // Limpieza de nombre de archivo (quita %20 y caracteres raros)
+                let rawName = fileUrl.split('/').pop().split('?')[0];
+                try { rawName = decodeURIComponent(rawName); } catch(e) {}
+
+                attachmentsArray.push({
+                    filename: rawName,
+                    path: fileUrl
+                });
+            }
+        }
+    }
+
+    // B. Logo Incrustado (Opcional)
+    if (properties.embedded_logo_url) {
+        let logoUrl = properties.embedded_logo_url.trim();
+        if (logoUrl.length > 0) {
+            if (logoUrl.startsWith("//")) logoUrl = "https:" + logoUrl;
+            attachmentsArray.push({
+                filename: 'logo.png',
+                path: logoUrl,
+                cid: 'companylogo' 
+            });
+        }
+    }
+
+    // --- 4. CONFIGURACIÓN Y ENVÍO ---
+    const htmlBody = convertToHtml(properties.html);
+    const textBody = stripHtml(htmlBody); // Versión texto plano
+
+    let transporter = nodemailer.createTransport({
+        host: properties.host,
+        port: properties.port,
+        secure: properties.secure,
+        auth: { user: properties.user, pass: properties.pass },
+        tls: { rejectUnauthorized: false }
+    });
+
+    let mailOptions = {
+        from: properties.from,
+        to: properties.to,
+        subject: properties.subject,
+        html: htmlBody,
+        text: textBody, // ¡Clave para evitar SPAM!
+        attachments: attachmentsArray 
+    };
+
+    try {
+        let info = await transporter.sendMail(mailOptions);
+        
+        // Retorno configurado según tus especificaciones
+        return {
+            success: true,
+            message_id: info.messageId
+        };
+    } catch (error) {
+        throw new Error("SMTP Error: " + error.message);
+    }
+}

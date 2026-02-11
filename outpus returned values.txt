@@ -1,0 +1,8 @@
+#outpus Returned values
+##copia y pega esta informacion a excel para ver la tabla correctamente.
+
+###Consejo de oro: Asegúrate siempre de que las casillas "Is a list" estén desmarcadas tanto en los inputs de los adjuntos como en los outputs.
+
+Name (Key),Key Type,Is a list,Notas / Uso
+message_id,text,☐ No,El ID único que genera el servidor (ej. Gmail) al confirmar la recepción. Útil para logs.
+success,yes / no,☐ No,Devuelve yes si se envió correctamente. Útil para poner condiciones en los Workflows posteriores.

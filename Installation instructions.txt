@@ -1,0 +1,47 @@
+#Installation instructions:
+
+
+##Paso 1: Crear la Acción del Plugin
+Ve a la sección Plugins de tu editor principal de Bubble y haz clic en el botón para editar tu plugin (o crea uno nuevo si lo prefieres).
+
+Ve a la pestaña Actions.
+
+Haz clic en Add a new action (Agregar nueva acción).
+
+Dale un nombre, por ejemplo: Private Send Email.
+
+¡Importante! En Action type, asegúrate de seleccionar Server side.
+
+##Paso 2: Configurar las Dependencias (Node Modules)
+Nodemailer es el motor que hace que esto funcione. Tenemos que decirle a Bubble que lo instale.
+
+Dentro de tu nueva acción, baja hasta la sección de código.
+
+Marca la casilla que dice "This action uses node modules" (Esta acción usa módulos de node).
+
+Se abrirá un cuadro de texto llamado package.json. Pega exactamente esto:
+
+JSON
+{
+  "dependencies": {
+    "nodemailer": "latest"
+  }
+}
+
+##Paso 3: Configurar los Campos de Entrada (Fields)
+Estos son los datos que le pedirás al usuario en el Workflow. Baja a la sección Fields y haz clic en Create new field para agregar cada uno de estos.
+
+(Asegúrate de que Is a list esté desmarcado en todos).
+
+##Paso 4: Configurar los Valores de Retorno (Returned values)
+Baja a la sección Returned values. Esto es lo que el plugin le devolverá a Bubble al terminar. Haz clic en Create new key para agregar estos dos:
+
+Name: message_id | Key Type: text | Is a list: ☐ No
+
+Name: success | Key Type: yes / no | Is a list: ☐ No
+
+Paso 5: Pegar el Código
+Finalmente, ve al cuadro de texto grande llamado Action code (run_server). Borra todo lo que haya ahí y pega el código.
+
+
+¡Y listo! Ya tienes tu plugin construido. Solo necesitas ir a tu aplicación de Bubble, refrescar la página para que tome los últimos cambios del plugin, y usarlo en tus Workflows.
